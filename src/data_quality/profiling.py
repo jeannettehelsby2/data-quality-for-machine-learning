@@ -12,7 +12,7 @@ class DataProfiler:
             "rows": self.df.shape[0],
             "columns": self.df.shape[1],
             "total_cells": self.df.size,
-            "memory_bytes": int(self.df.memory_usage(deep=True).sum)
+            "memory_bytes": (self.df.memory_usage(deep=True).sum)
         }
 
     def schema(self) -> pd.DataFrame:
@@ -85,6 +85,7 @@ class DataProfiler:
         categorical_df = self.df.select_dtypes(
             include=["object", "string", "category", "bool"]
         )
+
         if categorical_df.shape[1] == 0:
             return pd.DataFrame()
 
@@ -103,15 +104,15 @@ class DataProfiler:
             series = self.df[column].astype("string")
             lengths = series.str.len()
 
-        results.append({
-            "column_name": column,
-            "min_length": lengths.min(),
-            "max_length": lengths.max(),
-            "avg_length": lengths.mean(),
-            "empty_count": (series == "").sum(),
-            "blank_count": (series.str.strip() == "").sum(),
-            "whitespace_count": (
-                series != series.str.strip()
+            results.append({
+                "column_name": column,
+                "min_length": lengths.min(),
+                "max_length": lengths.max(),
+                "avg_length": lengths.mean(),
+                "empty_count": (series == "").sum(),
+                "blank_count": (series.str.strip() == "").sum(),
+                "whitespace_count": (
+                    series != series.str.strip()
             ).sum()
         })
 
@@ -121,7 +122,6 @@ class DataProfiler:
         """Calculate correlations between numerical columns."""
 
         numeric_df = self.df.select_dtypes(include="number")
-
         return numeric_df.corr(method=method)
 
     def profile(self) -> dict:
