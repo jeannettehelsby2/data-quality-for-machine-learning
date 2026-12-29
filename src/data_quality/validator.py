@@ -38,17 +38,11 @@ class DataValidator:
         """Identify duplicate records."""
         return self.df[self.df.duplicated(keep=False)]
 
-    def validate_uniqueness(
-        self, columns: list[str]
-    ) -> pd.DataFrame:
-        """Identify violations of business-key uniqueness."""
-        pass
-
-    def validate_allowed_values(
-        self, column: str, allowed_values: list
-    ) -> pd.DataFrame:
-        """Identify invalid categorical values."""
-        pass
+    def validate_uniqueness(self, columns: list[str]) -> pd.DataFrame:
+        return self.df[self.df.duplicated(subset=columns, keep=False)]
+     
+    def validate_allowed_values(self, column: str, allowed_values: list) -> pd.DataFrame:
+        return self.df[~self.df[column].isin(allowed_values)]
 
     def validate_range(
         self, column: str, minimum: float, maximum: float
@@ -56,11 +50,8 @@ class DataValidator:
         """Identify numerical values outside an acceptable range."""
         pass
 
-    def validate_pattern(
-        self, column: str, pattern: str
-    ) -> pd.DataFrame:
-        """Identify incorrectly formatted values."""
-        pass
+    def validate_pattern(self, column: str, pattern: str) -> pd.DataFrame:
+        return self.df[~self.df[column].astype("string").str.fullmatch(pattern, na=False)]
 
     def validate_consistency(
         self, rule: Callable
