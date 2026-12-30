@@ -2,6 +2,8 @@ import pandas as pd
 from data_quality.profiling import DataProfiler
 from data_quality.validator import DataValidator
 from data_quality.cleansing import DataCleaner
+from data_quality.preprocessing import DataPreprocessor
+from sklearn.model_selection import train_test_split
 
 df=pd.read_csv(
      "data/raw/SIS_Faculty-List.csv",
@@ -63,6 +65,7 @@ print("\n--- Post-Cleansing Analysis ---")
 
 cleaned_profiler = DataProfiler(cleaned_df)
 
+
 print(cleaned_profiler.missing_values().to_string(index=False))
 print(cleaned_profiler.uniqueness().to_string(index=False))
 print(cleaned_profiler.text_summary().to_string(index=False))
@@ -72,3 +75,39 @@ cleaned_df.to_csv(
     "data/preprocessed/SIS_Faculty-List_cleaned.csv",
     index=False
 )
+
+print("\n--- ML Preprocessing ---")
+
+categorical_columns = [
+    "location",
+    "grade",
+    "highest_qualification_level"
+]
+
+preprocessor = DataPreprocessor(
+    numeric_columns=[],
+    categorical_columns=categorical_columns
+)
+
+X = cleaned_df[categorical_columns]
+
+# Ensure missing values are compatible with Scikit-learn
+X = X.astype(object).where(X.notna(), float("nan"))
+
+# Split the dataset
+X_train, X_test = train_test_split(
+    X,
+    test_size=0.2,
+    random_state=42
+)
+
+# Fit and transform training data
+X_train_processed = preprocessor.fit_transform(X_train)
+
+# Transform test data
+X_test_processed = preprocessor.transform(X_test)
+
+# Display results
+print("Training shape:", X_train_processed.shape)
+print("Testing shape:", X_test_processed.shape)
+print("Feature names:", preprocessor.get_feature_names())
